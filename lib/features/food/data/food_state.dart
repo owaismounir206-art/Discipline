@@ -96,6 +96,7 @@ final recommendationsProvider = Provider<List<Recipe>>((ref) {
     proteinLeft: targets.protein - totals.protein,
     diet: body.diet,
     allergies: body.allergies,
+    halal: body.halal,
     trainedToday: status == DayStatus.done || status == DayStatus.bonus,
   );
 });

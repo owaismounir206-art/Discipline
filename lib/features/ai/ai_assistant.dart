@@ -70,6 +70,9 @@ String describeAthlete({
       'Corpo: ${body.age} anni, ${body.weightKg.round()} kg, '
           '${body.heightCm.round()} cm, obiettivo ${body.goal.short}, '
           'dieta ${body.diet.label.toLowerCase()}'
+          '${body.halal ? ', halal (niente maiale e derivati, niente alcol '
+                    'nemmeno in cottura, carne solo marcata halal, niente '
+                    'gelatina non halal)' : ''}'
           '${body.allergies.isEmpty ? '' : ', allergie/intolleranze: ${body.allergies.map((a) => a.label.toLowerCase()).join(', ')}'}.',
     if (targets != null)
       'Obiettivo di oggi: ${targets.kcal.round()} kcal, proteine '

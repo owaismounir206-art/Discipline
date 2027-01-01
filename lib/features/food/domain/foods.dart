@@ -436,6 +436,10 @@ class Recipe {
   final Set<Allergen> allergens;
   final Diet diet;
 
+  /// Contiene carne (i piatti onnivori senza pesce).
+  bool get hasMeat =>
+      diet == Diet.omnivore && !allergens.contains(Allergen.fish);
+
   /// Come alimento del diario (valori riportati a 100 g).
   FoodItem toFoodItem() => FoodItem(
     name: name,
@@ -620,6 +624,8 @@ const recipes = <Recipe>[
 /// Tre piatti per il prossimo pasto: rispettano dieta e allergie, non
 /// superano le calorie rimaste e sono ordinati per quante proteine mancanti
 /// coprono. Dopo l'allenamento, a parità, vincono i piatti post-allenamento.
+/// Con [halal] almeno uno, se c'è, è senza carne: va bene anche quando non
+/// trovi carne marcata halal.
 List<Recipe> recommendRecipes({
   required Meal meal,
   required double kcalLeft,
@@ -627,6 +633,7 @@ List<Recipe> recommendRecipes({
   required Diet diet,
   required Set<Allergen> allergies,
   bool trainedToday = false,
+  bool halal = false,
   List<Recipe> from = recipes,
   int count = 3,
 }) {
@@ -650,5 +657,10 @@ List<Recipe> recommendRecipes({
   }
 
   candidates.sort((a, b) => score(b).compareTo(score(a)));
-  return candidates.take(count).toList();
+  final top = candidates.take(count).toList();
+  if (halal && top.isNotEmpty && top.every((r) => r.hasMeat)) {
+    final other = candidates.where((r) => !r.hasMeat).firstOrNull;
+    if (other != null) top.last = other;
+  }
+  return top;
 }

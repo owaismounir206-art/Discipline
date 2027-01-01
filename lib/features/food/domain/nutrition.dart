@@ -82,6 +82,33 @@ const proteinMinPerKg = 1.6;
 const proteinMaxPerKg = 2.2;
 const proteinDefaultPerKg = 1.8;
 
+/// Calorie e proteine scelte a mano, al posto della stima dell'app.
+@immutable
+class ManualTargets {
+  const ManualTargets({required this.kcal, required this.protein});
+
+  final int kcal;
+
+  /// Grammi al giorno.
+  final int protein;
+
+  static ManualTargets? fromJson(Object? json) => switch (json) {
+    {'kcal': final num kcal, 'protein': final num protein}
+        when kcal > 0 && protein > 0 =>
+      ManualTargets(kcal: kcal.round(), protein: protein.round()),
+    _ => null,
+  };
+
+  Map<String, Object?> toJson() => {'kcal': kcal, 'protein': protein};
+
+  @override
+  bool operator ==(Object other) =>
+      other is ManualTargets && other.kcal == kcal && other.protein == protein;
+
+  @override
+  int get hashCode => Object.hash(kcal, protein);
+}
+
 /// Dati del corpo e preferenze per i consigli alimentari.
 @immutable
 class BodyProfile {
@@ -95,6 +122,8 @@ class BodyProfile {
     this.proteinPerKg = proteinDefaultPerKg,
     this.diet = Diet.omnivore,
     this.allergies = const {},
+    this.manualTargets,
+    this.halal = false,
   });
 
   final Sex sex;
@@ -109,6 +138,12 @@ class BodyProfile {
   final Diet diet;
   final Set<Allergen> allergies;
 
+  /// Obiettivi scelti a mano; se null si usa la stima dell'app.
+  final ManualTargets? manualTargets;
+
+  /// Niente maiale né alcol, carne solo se marcata halal.
+  final bool halal;
+
   BodyProfile copyWith({
     Sex? sex,
     int? age,
@@ -120,6 +155,9 @@ class BodyProfile {
     double? proteinPerKg,
     Diet? diet,
     Set<Allergen>? allergies,
+    ManualTargets? manualTargets,
+    bool automaticTargets = false,
+    bool? halal,
   }) => BodyProfile(
     sex: sex ?? this.sex,
     age: age ?? this.age,
@@ -130,6 +168,10 @@ class BodyProfile {
     proteinPerKg: proteinPerKg ?? this.proteinPerKg,
     diet: diet ?? this.diet,
     allergies: allergies ?? this.allergies,
+    manualTargets: automaticTargets
+        ? null
+        : manualTargets ?? this.manualTargets,
+    halal: halal ?? this.halal,
   );
 
   Map<String, Object?> toJson() => {
@@ -142,6 +184,8 @@ class BodyProfile {
     'protein': proteinPerKg,
     'diet': diet.name,
     'allergies': [for (final a in allergies) a.name],
+    if (manualTargets != null) 'targets': manualTargets!.toJson(),
+    if (halal) 'halal': true,
   };
 
   factory BodyProfile.fromJson(Map<String, Object?> json) => BodyProfile(
@@ -160,6 +204,8 @@ class BodyProfile {
         if (Allergen.values.any((x) => x.name == a))
           Allergen.values.byName(a! as String),
     },
+    manualTargets: ManualTargets.fromJson(json['targets']),
+    halal: json['halal'] == true,
   );
 }
 
@@ -176,6 +222,7 @@ class NutritionTargets {
     required this.carbs,
     required this.sugarMax,
     required this.raisedToBmr,
+    this.manual = false,
   });
 
   /// Metabolismo basale (Mifflin-St Jeor).
@@ -197,6 +244,9 @@ class NutritionTargets {
   /// Vero se l'obiettivo è stato alzato fino al metabolismo basale.
   final bool raisedToBmr;
 
+  /// Vero se calorie e proteine le hai scelte tu.
+  final bool manual;
+
   int get carbsPercent => (carbs * 4 / kcal * 100).round();
   int get fatPercent => (fat * 9 / kcal * 100).round();
 }
@@ -209,7 +259,8 @@ double mifflinStJeor({
   required int age,
 }) => 10 * weightKg + 6.25 * heightCm - 5 * age + (sex == Sex.male ? 5 : -161);
 
-/// Calcola il fabbisogno. L'obiettivo non scende mai sotto il basale.
+/// Calcola il fabbisogno, oppure usa gli obiettivi scelti a mano.
+/// L'obiettivo non scende mai sotto il basale.
 NutritionTargets computeTargets(BodyProfile body, {required int trainingDays}) {
   final bmr = mifflinStJeor(
     sex: body.sex,
@@ -219,9 +270,11 @@ NutritionTargets computeTargets(BodyProfile body, {required int trainingDays}) {
   );
   final activity = body.activity ?? activityFromTrainingDays(trainingDays);
   final tdee = bmr * activity.factor;
-  final wanted = tdee + body.goal.kcalDelta;
+  final manual = body.manualTargets;
+  final wanted = manual?.kcal.toDouble() ?? tdee + body.goal.kcalDelta;
   final kcal = wanted < bmr ? bmr : wanted;
   final protein =
+      manual?.protein.toDouble() ??
       body.weightKg * body.proteinPerKg.clamp(proteinMinPerKg, proteinMaxPerKg);
   final fat = kcal * 0.25 / 9;
   final carbs = ((kcal - protein * 4 - fat * 9) / 4).clamp(
@@ -238,6 +291,7 @@ NutritionTargets computeTargets(BodyProfile body, {required int trainingDays}) {
     carbs: carbs,
     sugarMax: kcal * 0.10 / 4,
     raisedToBmr: wanted < bmr,
+    manual: manual != null,
   );
 }
 
