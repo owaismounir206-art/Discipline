@@ -97,6 +97,8 @@ void main() {
     'esercizio': ('/esercizio/push_diamond', 1900.0),
     'consigli': (Routes.nutrition, 1900.0),
     'dati-corpo': (Routes.bodyData, 1900.0),
+    'scheda': (Routes.programs, 1300.0),
+    'esercizio-tutorial': ('/esercizio/xb_chin_tuck_wall', 1300.0),
   };
   for (final MapEntry(key: name, value: (route, height)) in pages.entries) {
     testWidgets('pagina $name', (tester) async {
@@ -110,4 +112,25 @@ void main() {
       await disposeDiscipline(tester, db);
     });
   }
+
+  testWidgets('profilo Ali: proposte, scheda e Oggi', (tester) async {
+    final db = await open(tester, 1100);
+    unawaited(
+      GoRouter.of(tester.element(find.byType(DisciplineNavigationBar)))
+          .push(Routes.programs),
+    );
+    await wait(tester);
+    await tester.tap(find.text('Usa il profilo Ali'));
+    await wait(tester);
+    await shoot('ali-proposte');
+    await tester.tap(find.text('Applica'));
+    tester.view.physicalSize = const Size(1170, 6600 * 3);
+    await wait(tester);
+    await shoot('ali-scheda');
+    GoRouter.of(tester.element(find.text('La mia scheda').first)).pop();
+    tester.view.physicalSize = const Size(1170, 2300 * 3);
+    await wait(tester);
+    await shoot('ali-oggi');
+    await disposeDiscipline(tester, db);
+  });
 }

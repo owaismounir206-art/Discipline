@@ -218,7 +218,11 @@ class _RunningView extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${exercise.targetLabel}${current.planned.isVolume ? ' · volume' : ''}',
+              '${goalLabel(current)}${plannedTarget(current) != null
+                  ? ' · dalla tua scheda'
+                  : current.planned.isVolume
+                  ? ' · volume'
+                  : ''}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -362,7 +366,7 @@ class _RunningView extends ConsumerWidget {
                           Text(
                             '${state.next!.exercise.name} · '
                             '${state.next!.planned.sets} × '
-                            '${state.next!.exercise.range}',
+                            '${plannedTarget(state.next!) ?? state.next!.exercise.range}',
                             style: theme.textTheme.titleMedium,
                           ),
                         ],
@@ -451,7 +455,11 @@ class _TimerCard extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final controller = ref.read(sessionControllerProvider.notifier);
     final exercise = state.current.exercise;
+    final target = plannedTarget(state.current);
     final isHold = exercise.measure == Measure.seconds;
+    // Corsa, boxe e saltelli sono round, non posizioni da tenere ferme.
+    final isRound =
+        exercise.chain == ChainId.cardio || exercise.chain == ChainId.plyo;
     final accent = scheme.onPrimaryContainer.withValues(alpha: 0.8);
     final track = scheme.onPrimaryContainer.withValues(alpha: 0.15);
 
@@ -468,15 +476,15 @@ class _TimerCard extends ConsumerWidget {
         state.timerTotal == 0 ? 0 : state.timerSeconds / state.timerTotal,
       ),
       TimerMode.hold => (
-        'Tieni la posizione',
+        isRound ? 'Round in corso' : 'Tieni la posizione',
         formatDuration(state.timerSeconds),
-        'obiettivo ${exercise.range} s',
-        (state.timerSeconds / exercise.range.max).clamp(0.0, 1.0),
+        'obiettivo ${target ?? exercise.range} s',
+        (state.timerSeconds / (target ?? exercise.range.max)).clamp(0.0, 1.0),
       ),
       TimerMode.ready => (
         'Serie ${state.current.setsDone + 1}',
         isHold ? '0:00' : 'Vai!',
-        exercise.targetLabel,
+        goalLabel(state.current),
         1.0,
       ),
     };
@@ -576,7 +584,11 @@ class _TimerCard extends ConsumerWidget {
                           : Icons.play_arrow_rounded,
                     ),
                     label: Text(
-                      state.mode == TimerMode.hold ? 'Stop' : 'Avvia tenuta',
+                      state.mode == TimerMode.hold
+                          ? 'Stop'
+                          : isRound
+                          ? 'Avvia round'
+                          : 'Avvia tenuta',
                     ),
                   ),
               ],
