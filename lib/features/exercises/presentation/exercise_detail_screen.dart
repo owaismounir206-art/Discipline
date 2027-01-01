@@ -10,6 +10,7 @@ import '../../../core/data/providers.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/discipline_theme.dart';
 import '../../../core/theme/styles/app_style.dart';
+import '../../../core/update/update_card.dart' show openLinkProvider;
 import '../../../core/utils/local_date.dart';
 import '../../../core/widgets/common.dart';
 import '../../profile/data/profile_repository.dart';
@@ -91,6 +92,10 @@ class ExerciseDetailScreen extends ConsumerWidget {
                 ),
               ),
             ),
+            if (exercise.tutorialUrl case final url?) ...[
+              const SizedBox(height: 12),
+              _TutorialButton(url: url),
+            ],
             const SizedBox(height: 16),
             DisciplineCard(
               color: scheme.primaryContainer,
@@ -259,6 +264,39 @@ class ExerciseDetailScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Apre il video su YouTube, fuori dall'app. Senza internet restano la
+/// figurina e le istruzioni.
+class _TutorialButton extends ConsumerWidget {
+  const _TutorialButton({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => OutlinedButton.icon(
+    icon: const Icon(Icons.play_circle_outline),
+    label: const Text('Guarda tutorial'),
+    onPressed: () async {
+      final messenger = ScaffoldMessenger.of(context);
+      var opened = false;
+      try {
+        opened = await ref.read(openLinkProvider)(Uri.parse(url));
+      } on Object {
+        // Nessuna app per aprire il link: lo diciamo sotto.
+      }
+      if (!opened) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Non riesco ad aprire il video. Segui la figurina e le '
+              'istruzioni qui sotto.',
+            ),
+          ),
+        );
+      }
+    },
+  );
 }
 
 class _Tag extends StatelessWidget {

@@ -147,6 +147,7 @@ const lowerCoreExtra = <Exercise>[
       'Schiena staccata dal pavimento.',
       'Mento troppo vicino al petto.',
     ],
+    tutorialUrl: 'https://www.youtube.com/shorts/ajW9cLvPKTA',
   ),
   Exercise(
     id: 'xa_bicycle_crunch',

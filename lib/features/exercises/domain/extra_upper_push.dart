@@ -137,6 +137,7 @@ const upperPushExtra = <Exercise>[
       'Spingi il pavimento lontano allargando le scapole.',
     ],
     mistakes: ['Piegare i gomiti.', 'Muovere il bacino invece delle scapole.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=RusiweJ-6ac',
   ),
   Exercise(
     id: 'xp_bottom_hold',
@@ -851,6 +852,7 @@ const upperPushExtra = <Exercise>[
       'Fretta tra le lettere.',
       'Sollevare il petto invece delle braccia.',
     ],
+    tutorialUrl: 'https://www.youtube.com/shorts/ims7aVzPKp8',
   ),
   Exercise(
     id: 'xs_swimmer',

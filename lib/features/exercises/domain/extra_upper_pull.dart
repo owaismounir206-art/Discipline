@@ -27,6 +27,7 @@ const upperPullExtra = <Exercise>[
       'Inarcare la zona lombare per salire di più.',
       'Spalle che salgono verso le orecchie.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=RusiweJ-6ac',
   ),
   Exercise(
     id: 'xb_prone_t_raise',
@@ -45,6 +46,7 @@ const upperPullExtra = <Exercise>[
       'Tieni un secondo in alto e scendi lentamente.',
     ],
     mistakes: ['Piegare i gomiti.', 'Sollevare la testa guardando avanti.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=RusiweJ-6ac',
   ),
   Exercise(
     id: 'xb_prone_w_raise',
@@ -66,6 +68,7 @@ const upperPullExtra = <Exercise>[
       'Usare la schiena bassa invece delle scapole.',
       'Movimento a scatti.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=RusiweJ-6ac',
   ),
   Exercise(
     id: 'xb_reverse_snow_angel',
@@ -87,6 +90,7 @@ const upperPullExtra = <Exercise>[
       'Toccare terra a metà movimento.',
       'Collo piegato all\'indietro.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=Vib5MB05hF0',
   ),
   Exercise(
     id: 'xb_superman_alt',
@@ -142,6 +146,7 @@ const upperPullExtra = <Exercise>[
       'Spingi il pavimento lontano e allarga le scapole il più possibile.',
     ],
     mistakes: ['Piegare i gomiti.', 'Bacino che cede.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=RusiweJ-6ac',
   ),
   Exercise(
     id: 'xb_towel_iso_row',

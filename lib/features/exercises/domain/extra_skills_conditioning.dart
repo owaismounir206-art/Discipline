@@ -881,6 +881,7 @@ const skillsConditioningExtra = <Exercise>[
       'Distendere il gomito di scatto fino in fondo.',
       'Abbassare le mani.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=fWfsbL2ulj8',
   ),
   Exercise(
     id: 'cardio_butt_kicks',
