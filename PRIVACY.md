@@ -30,10 +30,15 @@ i risultati restano sul telefono.
     oppure la foto del piatto che scatti o scegli;
   - coach AI e "Cosa cucino?": la domanda più un riassunto di livello,
     giorni di allenamento, luogo, varianti attuali, età, peso, altezza,
-    obiettivo, dieta, allergie, valori mangiati oggi e serie di giorni.
+    obiettivo, dieta (anche halal, se lo attivi), allergie, valori mangiati
+    oggi, serie di giorni e la tua scheda, se ne hai una.
   Il tuo nome non viene mai inviato e le conversazioni non vengono salvate. La chiave resta nel portachiavi protetto del telefono
   (Android Keystore / iOS Keychain) e non finisce nei backup. Puoi
   cancellarla in Impostazioni > AI per il diario del cibo.
+
+- **Tutorial degli esercizi**: se tocchi "Guarda tutorial" il video si apre
+  su YouTube, fuori dall'app, con le regole di YouTube. Finché non lo tocchi
+  non parte nessuna richiesta.
 
 Sono gli unici collegamenti a internet.
 
