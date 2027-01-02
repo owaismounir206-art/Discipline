@@ -1058,7 +1058,7 @@ const skillsConditioningExtra = <Exercise>[
     range: TargetRange(20, 30),
     focus: {Focus.cardio, Focus.calves},
     level: 1,
-    figure: 'jumpRope',
+    figure: 'pogoHop',
     instructions: [
       'In piedi, ginocchia quasi tese.',
       'Rimbalza sul posto usando solo le caviglie.',
@@ -1311,7 +1311,7 @@ const skillsConditioningExtra = <Exercise>[
     perSide: true,
     focus: {Focus.mobility, Focus.legs, Focus.glutes},
     level: 1,
-    figure: 'lunge',
+    figure: 'spidermanLunge',
     instructions: [
       'Dal plank porta un piede accanto alla mano.',
       'Abbassa il bacino e tieni la gamba dietro tesa.',
@@ -1348,7 +1348,7 @@ const skillsConditioningExtra = <Exercise>[
     perSide: true,
     focus: {Focus.mobility, Focus.back, Focus.shoulders},
     level: 1,
-    figure: 'thoracic',
+    figure: 'thoracicKneeling',
     instructions: [
       'In quadrupedia, passa un braccio sotto il petto verso il lato opposto.',
       'Appoggia spalla e tempia a terra.',

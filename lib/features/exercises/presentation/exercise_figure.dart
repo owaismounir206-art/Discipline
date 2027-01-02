@@ -66,17 +66,10 @@ class _ExerciseFigureState extends State<ExerciseFigure>
     if (_reduce) {
       _controller
         ..stop()
-        ..value = _stillPoint(widget.motion);
+        ..value = widget.motion.stillPoint;
     } else if (!_controller.isAnimating) {
       _controller.repeat();
     }
-  }
-
-  /// Punto del ciclo in cui si trova la posa "ferma".
-  static double _stillPoint(Motion m) {
-    final total = m.keys.fold<double>(0, (s, k) => s + k.$2);
-    final before = m.keys.take(m.still).fold<double>(0, (s, k) => s + k.$2);
-    return total == 0 ? 0 : before / total;
   }
 
   @override
@@ -133,4 +126,4 @@ class _FigurePainter extends CustomPainter {
 }
 
 /// Per l'anteprima di tutti i movimenti (tool/figures_test.dart).
-const debugAllMotions = allMotions;
+final debugAllMotions = allMotions;
