@@ -137,7 +137,7 @@ const lowerCoreExtra = <Exercise>[
     range: TargetRange(15, 30),
     focus: {Focus.core},
     level: 1,
-    figure: 'hollow',
+    figure: 'tuckHollow',
     instructions: [
       'Sdraiato, porta le ginocchia sopra i fianchi piegate a 90°.',
       'Stacca le spalle e allunga le braccia verso i piedi.',
@@ -670,7 +670,7 @@ const lowerCoreExtra = <Exercise>[
     range: TargetRange(10, 20),
     focus: {Focus.core},
     level: 2,
-    figure: 'plank',
+    figure: 'forearmPlank',
     instructions: [
       'In plank sugli avambracci, gomiti un po\' più avanti delle spalle.',
       'Stringi forte glutei, cosce e pugni.',
@@ -727,7 +727,7 @@ const lowerCoreExtra = <Exercise>[
     perSide: true,
     focus: {Focus.obliques},
     level: 2,
-    figure: 'sidePlank',
+    figure: 'sidePlankForearm',
     instructions: [
       'In plank laterale sull\'avambraccio.',
       'Abbassa il bacino fino a sfiorare terra.',

@@ -5,6 +5,8 @@
 import 'dart:ui';
 
 import '../../domain/exercise.dart';
+import 'motions_ali.dart';
+import 'motions_ali_3d.dart';
 import 'motions_more.dart';
 import 'skeleton.dart';
 
@@ -48,58 +50,6 @@ const wallPushUp = Motion(
   ],
   props: [Bar(0.625, 0, 0.625, -1.05, thick: true)],
 );
-
-const inclinePushUp = Motion(
-  'inclinePushUp',
-  [
-    (
-      Pose(
-        hip: Offset(0.333, -0.318),
-        low: -40.8,
-        neck: -38,
-        arm: To(0.73, -0.295),
-        leg: _feet,
-      ),
-      1,
-    ),
-    (
-      Pose(
-        hip: Offset(0.381, -0.25),
-        low: -30,
-        neck: -24,
-        arm: To(0.73, -0.295),
-        leg: _feet,
-      ),
-      1,
-    ),
-  ],
-  props: [Block(0.60, -0.28, 0.86, 0)],
-);
-
-const kneePushUp = Motion('kneePushUp', [
-  (
-    Pose(
-      hip: Offset(0.189, -0.142),
-      low: -30.7,
-      neck: -28,
-      arm: To(0.44, -0.01),
-      leg: To(-0.143, -0.197),
-      toe: 200,
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(0.217, -0.069),
-      low: -10.2,
-      neck: -10,
-      arm: To(0.44, -0.01),
-      leg: To(-0.06, -0.24),
-      toe: 220,
-    ),
-    1,
-  ),
-]);
 
 const pushUp = Motion('pushUp', [
   (
@@ -176,29 +126,6 @@ const hinduPushUp = Motion(
   ms: 3000,
   still: 2,
 );
-
-const pikePushUp = Motion('pikePushUp', [
-  (
-    Pose(
-      hip: Offset(0.126, -0.446),
-      low: 49.4,
-      neck: 100,
-      arm: To(0.50, -0.01),
-      leg: _feet,
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(0.22, -0.38),
-      low: 39.3,
-      neck: 95,
-      arm: To(0.50, -0.01),
-      leg: _feet,
-    ),
-    1,
-  ),
-]);
 
 const elevatedPike = Motion(
   'elevatedPike',
@@ -744,21 +671,6 @@ const barDip = Motion(
 
 const _stand = Pose(hip: Offset(0, -0.47), arm: _armsDown, leg: _feet);
 
-const squat = Motion('squat', [
-  (_stand, 1),
-  (
-    Pose(
-      hip: Offset(-0.18, -0.21),
-      low: -58,
-      high: -64,
-      neck: -60,
-      arm: _armsForward,
-      leg: _feet,
-    ),
-    1,
-  ),
-]);
-
 const deepSquat = Motion('deepSquat', [
   (
     Pose(
@@ -972,11 +884,6 @@ const shrimp = Motion('shrimp', [
   ),
 ], ms: 2400);
 
-const calfRaise = Motion('calfRaise', [
-  (_stand, 1),
-  (Pose(hip: Offset(0, -0.53), arm: _armsDown, leg: To(0, -0.09), toe: 60), 1),
-], ms: 1400);
-
 const wallSit = Motion(
   'wallSit',
   [
@@ -1039,30 +946,6 @@ const nordic = Motion(
   ms: 3600,
   props: [Block(-0.30, -0.12, -0.14, -0.08)],
 );
-
-// Sdraiati sulla schiena: testa a sinistra, piedi a destra.
-const gluteBridge = Motion('gluteBridge', [
-  (
-    Pose(
-      hip: Offset(0, -0.065),
-      low: 180,
-      neck: 192,
-      arm: Ang(-2, -2),
-      leg: To(0.28, -0.03),
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(-0.03, -0.21),
-      low: 146.3,
-      neck: 196,
-      arm: Ang(-2, -2),
-      leg: To(0.28, -0.03),
-    ),
-    1,
-  ),
-]);
 
 // ---- Core ------------------------------------------------------------------
 
@@ -1275,56 +1158,6 @@ const dragonFlag = Motion(
   props: [Block(-0.62, -0.12, 0.10, 0)],
   ms: 3000,
 );
-
-const _tabletopArm = Ang(-90, -88);
-const _tabletopLeg = Ang(-95, -5);
-
-const deadBug = Motion('deadBug', [
-  (
-    Pose(
-      hip: Offset(0, -0.065),
-      low: 180,
-      neck: 190,
-      arm: _tabletopArm,
-      leg: _tabletopLeg,
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(0, -0.065),
-      low: 180,
-      neck: 190,
-      arm: Ang(-168, -168),
-      arm2: _tabletopArm,
-      leg: _tabletopLeg,
-      leg2: Ang(-12, -12),
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(0, -0.065),
-      low: 180,
-      neck: 190,
-      arm: _tabletopArm,
-      leg: _tabletopLeg,
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(0, -0.065),
-      low: 180,
-      neck: 190,
-      arm: _tabletopArm,
-      arm2: Ang(-168, -168),
-      leg: Ang(-12, -12),
-      leg2: _tabletopLeg,
-    ),
-    1,
-  ),
-], ms: 3200);
 
 // Quadrupedia: mani sotto le spalle, ginocchia sotto il bacino.
 const _hand4 = To(0.29, -0.01);
@@ -1620,62 +1453,6 @@ const armCircles = Motion('armCircles', [
   (Pose(hip: Offset(0, -0.47), arm: Ang(180, 180), leg: _feet), 1),
 ], ms: 2000);
 
-// Vista di fronte: mani sui fianchi, il bacino disegna un cerchio.
-const _handsOnHips = Ang(60, 128);
-const _handsOnHips2 = Ang(120, 52);
-
-const hipCircles = Motion(
-  'hipCircles',
-  [
-    (
-      Pose(
-        hip: Offset(0.04, -0.44),
-        low: -96,
-        arm: _handsOnHips,
-        arm2: _handsOnHips2,
-        leg: To(0.10, -0.03),
-        leg2: To(-0.10, -0.03),
-      ),
-      1,
-    ),
-    (
-      Pose(
-        hip: Offset(0, -0.425),
-        low: -90,
-        arm: _handsOnHips,
-        arm2: _handsOnHips2,
-        leg: To(0.10, -0.03),
-        leg2: To(-0.10, -0.03),
-      ),
-      1,
-    ),
-    (
-      Pose(
-        hip: Offset(-0.04, -0.44),
-        low: -84,
-        arm: _handsOnHips,
-        arm2: _handsOnHips2,
-        leg: To(0.10, -0.03),
-        leg2: To(-0.10, -0.03),
-      ),
-      1,
-    ),
-    (
-      Pose(
-        hip: Offset(0, -0.455),
-        low: -90,
-        arm: _handsOnHips,
-        arm2: _handsOnHips2,
-        leg: To(0.10, -0.03),
-        leg2: To(-0.10, -0.03),
-      ),
-      1,
-    ),
-  ],
-  front: true,
-  ms: 2400,
-);
-
 const thoracic = Motion(
   'thoracic',
   [
@@ -1703,33 +1480,6 @@ const thoracic = Motion(
   front: true,
   ms: 2600,
 );
-
-const catCow = Motion('catCow', [
-  (
-    Pose(
-      hip: Offset(0, -0.27),
-      low: -26,
-      high: 26,
-      neck: 75,
-      arm: _hand4,
-      leg: _knee,
-      toe: 180,
-    ),
-    1,
-  ),
-  (
-    Pose(
-      hip: Offset(0, -0.27),
-      low: 14,
-      high: -14,
-      neck: -40,
-      arm: _hand4,
-      leg: _knee,
-      toe: 180,
-    ),
-    1,
-  ),
-], ms: 3200);
 
 const childPose = Motion('childPose', [
   (
@@ -2099,8 +1849,8 @@ const jumpRope = Motion('jumpRope', [
 ], ms: 600);
 
 /// Tutti i movimenti (per l'anteprima e i test).
-const allMotions = [
-  wallPushUp, inclinePushUp, kneePushUp, pushUp, hinduPushUp, pikePushUp, //
+final allMotions = <Motion>[
+  wallPushUp, pushUp, hinduPushUp, //
   elevatedPike, wallHandstandPushUp, wallHandstand, handstand, crow,
   tuckPlanche, pullUp, negativePullUp, lSitPullUp, australianRow, deadHang,
   scapPull,
@@ -2112,21 +1862,23 @@ const allMotions = [
   dip,
   benchDip,
   barDip,
-  squat, deepSquat, squatJump, lunge, bulgarian, stepUp, pistol,
-  assistedPistol, shrimp, calfRaise, wallSit, nordic, gluteBridge, plank,
-  sidePlank, shoulderTaps, hollow, lSit, tuckLSit, dragonFlag, deadBug,
+  deepSquat, squatJump, lunge, bulgarian, stepUp, pistol,
+  assistedPistol, shrimp, wallSit, nordic, plank,
+  sidePlank, shoulderTaps, hollow, lSit, tuckLSit, dragonFlag,
   birdDog, superman, jumpingJack, highKnees, mountainClimber, skater,
-  burpee, bearCrawl, armCircles, hipCircles, thoracic, catCow, childPose,
+  burpee, bearCrawl, armCircles, thoracic, childPose,
   cobra, pikeStretch, couchStretch, crunch, reverseCrunch, russianTwist,
   declinePushUp, pseudoPlanche, singleLegBridge, lateralLunge,
   hangingKneeRaise, standingFold, wristPrep, jumpRope,
   ...moreMotions,
+  ...aliFlatMotions,
+  ...aliSpaceMotions,
 ];
 
-const _byId = <String, Motion>{
+final _byId = <String, Motion>{
   'push_wall': wallPushUp,
-  'push_incline': inclinePushUp,
-  'push_knee': kneePushUp,
+  'push_incline': aliInclinePushUp,
+  'push_knee': aliKneePushUp,
   'push_classic': pushUp,
   'push_diamond': pushUp,
   'push_archer': pushUp,
@@ -2134,7 +1886,7 @@ const _byId = <String, Motion>{
   'acc_hindu_pushup': hinduPushUp,
   'acc_table_row': tableRow,
   'acc_chair_dip': chairDip,
-  'shoulders_pike': pikePushUp,
+  'shoulders_pike': aliPikePushUp,
   'shoulders_pike_elevated': elevatedPike,
   'shoulders_wall_hspu': wallHandstandPushUp,
   'skill_wall_handstand': wallHandstand,
@@ -2158,26 +1910,26 @@ const _byId = <String, Motion>{
   'dip_negative': dip,
   'dip_parallel': dip,
   'dip_straight_bar': barDip,
-  'legs_squat': squat,
+  'legs_squat': aliSquat,
   'legs_lunge': lunge,
-  'acc_reverse_lunge': lunge,
+  'acc_reverse_lunge': aliReverseLunge,
   'legs_bulgarian': bulgarian,
   'legs_pistol_assisted': assistedPistol,
   'legs_pistol': pistol,
   'legs_shrimp': shrimp,
   'acc_step_up': stepUp,
-  'acc_calf_raise': calfRaise,
+  'acc_calf_raise': aliCalfRaise,
   'acc_wall_sit': wallSit,
   'acc_nordic': nordic,
-  'acc_glute_bridge': gluteBridge,
-  'core_plank': plank,
-  'acc_side_plank': sidePlank,
+  'acc_glute_bridge': aliGluteBridge,
+  'core_plank': aliForearmPlank,
+  'acc_side_plank': aliSidePlank,
   'acc_shoulder_taps': shoulderTaps,
   'core_hollow': hollow,
   'core_tuck_lsit': tuckLSit,
   'core_lsit': lSit,
   'core_dragon_flag': dragonFlag,
-  'acc_dead_bug': deadBug,
+  'acc_dead_bug': aliDeadBug,
   'acc_bird_dog': birdDog,
   'acc_superman': superman,
   'cardio_jumping_jack': jumpingJack,
@@ -2188,14 +1940,14 @@ const _byId = <String, Motion>{
   'cardio_burpee': burpee,
   'cardio_bear_crawl': bearCrawl,
   'mob_arm_circles': armCircles,
-  'mob_hip_circles': hipCircles,
-  'mob_cat_cow': catCow,
-  'mob_thoracic': thoracic,
+  'mob_hip_circles': aliHipCircles,
+  'mob_cat_cow': aliCatCow,
+  'mob_thoracic': aliThoracic,
   'mob_deep_squat': deepSquat,
   'mob_pike_stretch': pikeStretch,
   'mob_couch': couchStretch,
   'mob_cobra': cobra,
-  'mob_child_pose': childPose,
+  'mob_child_pose': aliChildPose,
   'cardio_tuck_jump': squatJump,
   'cardio_jump_rope': jumpRope,
   'cardio_lateral_shuffle': skater,
@@ -2206,7 +1958,7 @@ const _byId = <String, Motion>{
   'acc_wide_pushup': pushUp,
   'acc_pseudo_planche': pseudoPlanche,
   'acc_single_leg_bridge': singleLegBridge,
-  'acc_sumo_squat': squat,
+  'acc_sumo_squat': aliSquat,
   'acc_lateral_lunge': lateralLunge,
   'acc_crunch': crunch,
   'acc_reverse_crunch': reverseCrunch,
@@ -2222,13 +1974,13 @@ Motion motionFor(Exercise e) =>
       ChainId.push => pushUp,
       ChainId.pull => pullUp,
       ChainId.dip => dip,
-      ChainId.legs => squat,
+      ChainId.legs => aliSquat,
       ChainId.core => plank,
-      ChainId.shoulders => pikePushUp,
+      ChainId.shoulders => aliPikePushUp,
       ChainId.skills => handstand,
       ChainId.cardio => jumpingJack,
-      ChainId.mobility => catCow,
-      ChainId.accessory || ChainId.arms || ChainId.grip => squat,
+      ChainId.mobility => aliCatCow,
+      ChainId.accessory || ChainId.arms || ChainId.grip => aliSquat,
       ChainId.posture => superman,
       ChainId.plyo => squatJump,
       ChainId.skillDrills => handstand,

@@ -25,7 +25,7 @@ abstract final class Bones {
   static const forearm = 0.14;
   static const thigh = 0.22;
   static const shin = 0.22;
-  static const foot = 0.06;
+  static const foot = 0.08;
 
   /// Distanza tra caviglia e pavimento in piedi.
   static const ankle = 0.03;
@@ -186,17 +186,53 @@ class Joints {
     required this.knee2,
     required this.ankle2,
     required this.tip2,
-  });
+    Offset? chest,
+    Offset? pelvis,
+    Offset? shoulder2,
+    Offset? hip2,
+    this.thumb,
+    this.thumb2,
+    this.nose,
+    this.shadow = const [],
+  }) : chest = chest ?? shoulder,
+       pelvis = pelvis ?? hip,
+       shoulder2 = shoulder2 ?? shoulder,
+       hip2 = hip2 ?? hip;
 
   final Offset hip, mid, shoulder, head;
   final Offset elbow, hand, elbow2, hand2;
   final Offset knee, ankle, tip, knee2, ankle2, tip2;
 
+  /// Estremi della schiena: coincidono con spalle e anche nelle figurine
+  /// viste di lato, stanno in mezzo quando si vedono tutte e due.
+  final Offset chest, pelvis;
+
+  /// Spalla e anca del lato lontano.
+  final Offset shoulder2, hip2;
+
+  /// Pollici e naso: solo dove servono a capire il gesto.
+  final Offset? thumb, thumb2, nose;
+
+  /// Ombre a terra (una linea spezzata ciascuna), per capire quanto un arto è
+  /// sollevato quando si guarda dall'alto.
+  final List<List<Offset>> shadow;
+
   Iterable<Offset> get all => [
     hip, mid, shoulder, head, elbow, hand, elbow2, hand2, //
     knee, ankle, tip, knee2, ankle2, tip2,
+    chest, pelvis, shoulder2, hip2,
   ];
 }
+
+/// Come [_reach], per i movimenti calcolati ([LiveMotion]): restituisce
+/// l'articolazione di mezzo e la punta.
+(Offset, Offset) reachTo(
+  Offset root,
+  Offset end,
+  double a,
+  double b,
+  double bend,
+) => _reach(root, To(end.dx, end.dy), a, b, bend);
 
 /// Cinematica inversa: dove va l'articolazione di mezzo e dove arriva la
 /// punta. [bend] sceglie da che parte si piega (+1 o -1).
@@ -301,6 +337,15 @@ final class Block extends Prop {
   Rect get rect => Rect.fromLTRB(left, top, right, bottom);
 }
 
+/// Tappetino o pavimento visto dall'alto: quattro angoli.
+final class Mat extends Prop {
+  const Mat(this.a, this.b, this.c, this.d);
+
+  final Offset a, b, c, d;
+
+  List<Offset> get corners => [a, b, c, d];
+}
+
 /// Un movimento: pose chiave in ciclo. Il peso di ogni posa è quanto dura
 /// il passaggio alla successiva (una posa ripetuta è una pausa).
 @immutable
@@ -330,6 +375,32 @@ class Motion {
 
   /// Posa mostrata ferma quando le animazioni sono spente.
   final int still;
+
+  /// Inquadratura fissa, se quella calcolata non va bene (es. da vicino).
+  Rect? get frame => null;
+
+  /// Quanto scorre il pavimento in un ciclo (corsa sul posto: il piede che
+  /// appoggia resta fermo rispetto al terreno). 0 = pavimento fermo.
+  double get travel => 0;
+
+  /// Il braccio vicino ha un contorno vuoto: si stacca dal busto o dalla
+  /// gamba quando ci passa davanti.
+  bool get relief => false;
+
+  /// Il braccio vicino passa davanti alla testa (braccia oltre il capo):
+  /// resta intero invece di sparirci dietro.
+  bool get armOverHead => false;
+
+  /// Tutte e due le braccia in secondo piano (chiare), quando coprirebbero la
+  /// parte da guardare.
+  bool get faintArms => false;
+
+  /// Punto del ciclo della posa "ferma".
+  double get stillPoint {
+    final total = keys.fold<double>(0, (s, k) => s + k.$2);
+    final before = keys.take(still).fold<double>(0, (s, k) => s + k.$2);
+    return total == 0 ? 0 : before / total;
+  }
 
   /// Posa al punto [t] del ciclo (0–1), con accelerazione morbida tra le
   /// pose chiave.
@@ -427,6 +498,10 @@ class Motion {
           add(Rect.fromPoints(near(ax, ay), near(bx, by)));
         case Block(:final left, :final top, :final right, :final bottom):
           add(Rect.fromPoints(near(left, top), near(right, bottom)));
+        case Mat(:final corners):
+          for (final c in corners) {
+            add(Rect.fromPoints(c, c));
+          }
       }
     }
     if (floor) add(Rect.fromLTRB(r.left, 0, r.right, 0));
@@ -434,6 +509,50 @@ class Motion {
   }
 
   static final _bounds = <String, Rect>{};
+}
+
+/// Un movimento calcolato istante per istante invece che tra pose chiave:
+/// mani e piedi appoggiati restano fermi in ogni momento, non solo nelle pose
+/// chiave, e la velocità è quella del gesto.
+@immutable
+class LiveMotion extends Motion {
+  const LiveMotion(
+    String name,
+    this.joints, {
+    super.ms,
+    super.props,
+    super.floor,
+    super.front,
+    this.frame,
+    this.travel = 0,
+    this.relief = false,
+    this.faintArms = false,
+    this.armOverHead = false,
+    this.stillPoint = 0.5,
+  }) : super(name, const []);
+
+  final Joints Function(double t) joints;
+
+  @override
+  final Rect? frame;
+
+  @override
+  final double travel;
+
+  @override
+  final bool relief;
+
+  @override
+  final bool faintArms;
+
+  @override
+  final bool armOverHead;
+
+  @override
+  final double stillPoint;
+
+  @override
+  Joints jointsAt(double t) => joints(t % 1);
 }
 
 /// Riquadro minimo (in altezze): le pose raccolte (crow, L-sit) non
@@ -456,12 +575,14 @@ void paintFigure(
   required Color color,
   required Color ground,
 }) {
-  final raw = motion.bounds;
-  final b = Rect.fromCenter(
-    center: raw.center,
-    width: math.max(raw.width, _minWidth),
-    height: math.max(raw.height, _minHeight),
-  );
+  final raw = motion.frame ?? motion.bounds;
+  final b =
+      motion.frame ??
+      Rect.fromCenter(
+        center: raw.center,
+        width: math.max(raw.width, _minWidth),
+        height: math.max(raw.height, _minHeight),
+      );
   // Il pavimento resta in fondo: il riquadro cresce verso l'alto.
   final box = motion.floor ? b.translate(0, raw.bottom - b.bottom) : b;
   final scale = math.min(size.width / box.width, size.height / box.height);
@@ -486,12 +607,25 @@ void paintFigure(
 
   if (motion.floor) {
     final width = limb * 0.6;
-    final y = dy + width / 2;
-    canvas.drawLine(
-      Offset(size.width * 0.03, y),
-      Offset(size.width * 0.97, y),
-      stroke(ground, width),
-    );
+    // La linea sta a cavallo del pavimento: i piedi ci poggiano sopra senza
+    // lasciare una fessura.
+    final y = dy + width * 0.15;
+    final from = size.width * 0.03;
+    final to = size.width * 0.97;
+    if (motion.travel == 0) {
+      canvas.drawLine(Offset(from, y), Offset(to, y), stroke(ground, width));
+    } else {
+      // Pavimento a tratti che scorre all'indietro insieme al piede.
+      final step = motion.travel / 3 * scale;
+      final first = (dx - motion.travel * t * scale) % step - step;
+      for (var x = first; x < to; x += step) {
+        final a = math.max(from, x);
+        final b = math.min(to, x + step - width * 3);
+        if (b > a) {
+          canvas.drawLine(Offset(a, y), Offset(b, y), stroke(ground, width));
+        }
+      }
+    }
   }
   for (final p in motion.props) {
     switch (p) {
@@ -507,6 +641,18 @@ void paintFigure(
           RRect.fromRectAndRadius(r, Radius.circular(limb * 0.5)),
           Paint()..color = ground.withValues(alpha: ground.a * 0.6),
         );
+      case Mat(:final corners):
+        final path = Path()..addPolygon([for (final c in corners) px(c)], true);
+        final fill = ground.withValues(alpha: 0.45 * ground.a);
+        // Un livello solo: bordo arrotondato e interno senza doppia tinta.
+        canvas
+          ..saveLayer(
+            Offset.zero & size,
+            Paint()..color = const Color(0xFF000000).withValues(alpha: fill.a),
+          )
+          ..drawPath(path, Paint()..color = ground.withValues(alpha: 1))
+          ..drawPath(path, stroke(ground.withValues(alpha: 1), limb))
+          ..restore();
     }
   }
 
@@ -521,6 +667,26 @@ void paintFigure(
   void hand(Offset o) =>
       canvas.drawCircle(px(o), limb * 0.62, Paint()..color = color);
 
+  void thumb(Offset hand, Offset? tip) {
+    if (tip != null) {
+      canvas.drawLine(px(hand), px(tip), stroke(color, limb * 0.55));
+    }
+  }
+
+  if (j.shadow.isNotEmpty) {
+    canvas.saveLayer(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF000000).withValues(alpha: 0.8),
+    );
+    for (final s in j.shadow) {
+      canvas.drawPath(
+        chain(s),
+        stroke(ground.withValues(alpha: 1), limb * 0.9),
+      );
+    }
+    canvas.restore();
+  }
+
   canvas.saveLayer(Offset.zero & size, Paint());
 
   // Lato lontano più chiaro (di lato), uguale (di fronte). Disegnato in un
@@ -533,26 +699,55 @@ void paintFigure(
     );
   }
   canvas
-    ..drawPath(chain([j.hip, j.knee2, j.ankle2, j.tip2]), stroke(color, limb))
-    ..drawPath(chain([j.shoulder, j.elbow2, j.hand2]), stroke(color, limb));
+    ..drawPath(chain([j.hip2, j.knee2, j.ankle2, j.tip2]), stroke(color, limb))
+    ..drawPath(chain([j.shoulder2, j.elbow2, j.hand2]), stroke(color, limb));
   hand(j.hand2);
+  thumb(j.hand2, j.thumb2);
   if (!motion.front) canvas.restore();
 
   // Schiena morbida: curva che passa per metà schiena, più spessa degli arti.
-  final control = j.mid * 2 - (j.hip + j.shoulder) / 2;
+  final control = j.mid * 2 - (j.pelvis + j.chest) / 2;
   final spine = Path()
-    ..moveTo(px(j.hip).dx, px(j.hip).dy)
+    ..moveTo(px(j.pelvis).dx, px(j.pelvis).dy)
     ..quadraticBezierTo(
       px(control).dx,
       px(control).dy,
-      px(j.shoulder).dx,
-      px(j.shoulder).dy,
+      px(j.chest).dx,
+      px(j.chest).dy,
     );
+  // Spalle e bacino, quando si vedono tutti e due i lati.
+  if (j.shoulder != j.chest || j.shoulder2 != j.chest) {
+    canvas.drawPath(
+      chain([j.shoulder2, j.chest, j.shoulder]),
+      stroke(color, limb * 1.15),
+    );
+  }
+  if (j.hip != j.pelvis || j.hip2 != j.pelvis) {
+    canvas.drawPath(
+      chain([j.hip2, j.pelvis, j.hip]),
+      stroke(color, limb * 1.15),
+    );
+  }
   canvas
     ..drawPath(spine, stroke(color, limb * 1.45))
-    ..drawPath(chain([j.hip, j.knee, j.ankle, j.tip]), stroke(color, limb))
-    ..drawPath(chain([j.shoulder, j.elbow, j.hand]), stroke(color, limb));
-  hand(j.hand);
+    ..drawPath(chain([j.hip, j.knee, j.ankle, j.tip]), stroke(color, limb));
+  void nearArm() {
+    if (motion.relief) {
+      canvas.drawPath(
+        chain([
+          Offset.lerp(j.shoulder, j.elbow, 0.45)!,
+          j.elbow,
+          Offset.lerp(j.elbow, j.hand, 0.86)!,
+        ]),
+        stroke(color, limb * 1.55)..blendMode = BlendMode.clear,
+      );
+    }
+    canvas.drawPath(chain([j.shoulder, j.elbow, j.hand]), stroke(color, limb));
+    hand(j.hand);
+    thumb(j.hand, j.thumb);
+  }
+
+  if (!motion.faintArms && !motion.armOverHead) nearArm();
 
   // La testa per ultima, staccata da un sottile spazio vuoto: un braccio
   // alzato o appeso le passa dietro e resta leggibile.
@@ -563,7 +758,12 @@ void paintFigure(
       radius + math.max(0.8, limb * 0.4),
       Paint()..blendMode = BlendMode.clear,
     )
-    ..drawCircle(px(j.head), radius, Paint()..color = color)
+    ..drawCircle(px(j.head), radius, Paint()..color = color);
+  if (motion.armOverHead) nearArm();
+  if (j.nose case final nose?) {
+    canvas.drawCircle(px(nose), limb * 0.42, Paint()..color = color);
+  }
+  canvas
     ..restore()
     ..restore();
 }

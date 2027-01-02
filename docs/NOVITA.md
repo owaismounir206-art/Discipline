@@ -1,11 +1,8 @@
-## Discipline 1.6
+## Discipline 1.6.1
 
-- Profilo Ali: una scheda già pronta di boxe a vuoto, corsa, forza e postura, 6 giorni a settimana, senza attrezzi, senza AI e senza internet
-- Ogni giorno del profilo ha una versione minima da 10 minuti che salva la giornata e la streak
-- 6 esercizi nuovi con la figurina (394 in tutto): roadwork, footwork da boxe, chin tuck, pelvic tilt, flessori dell'anca e open book
-- Pulsante "Guarda tutorial" negli esercizi con un video scelto
-- Calorie e proteine si possono scegliere a mano, e i consigli possono essere halal
-- Le schede mostrano il loro obiettivo durante l'allenamento, con un suono a fine round
+- Figurine rifatte per tutti i 30 esercizi del profilo Ali: piedi e mani che non scivolano, corpo in linea, movimenti fluidi con una pausa dove serve
+- Ogni gesto ha la sua figura: jab e diretto con rotazione, footwork in tutte le direzioni, Y, T e W diversi, spider-man e rotazioni del busto come si fanno davvero
+- Anche altri esercizi con lo stesso movimento (squat, ponti, push-up inclinati, pike, polpacci) usano le figure nuove
 
 Su Android si installa sopra la versione precedente senza perdere i dati.
 

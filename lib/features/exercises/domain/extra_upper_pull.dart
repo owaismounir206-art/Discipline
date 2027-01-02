@@ -17,7 +17,7 @@ const upperPullExtra = <Exercise>[
     range: TargetRange(10, 15),
     focus: {Focus.back, Focus.shoulders},
     level: 1,
-    figure: 'proneYRaise',
+    figure: 'proneY',
     instructions: [
       'A pancia in giù, braccia distese in avanti a forma di Y, pollici in su.',
       'Stringi le scapole verso il basso e solleva le braccia di pochi centimetri.',
@@ -39,7 +39,7 @@ const upperPullExtra = <Exercise>[
     range: TargetRange(10, 15),
     focus: {Focus.back, Focus.shoulders},
     level: 1,
-    figure: 'proneYRaise',
+    figure: 'proneT',
     instructions: [
       'A pancia in giù, braccia aperte di lato a forma di T, pollici in su.',
       'Avvicina le scapole e solleva le braccia da terra.',
@@ -58,7 +58,7 @@ const upperPullExtra = <Exercise>[
     range: TargetRange(10, 15),
     focus: {Focus.back, Focus.shoulders},
     level: 1,
-    figure: 'proneYRaise',
+    figure: 'proneW',
     instructions: [
       'A pancia in giù, gomiti piegati e vicini ai fianchi: le braccia formano una W.',
       'Solleva gomiti e mani portando le scapole verso il basso e insieme.',
@@ -80,7 +80,7 @@ const upperPullExtra = <Exercise>[
     range: TargetRange(8, 12),
     focus: {Focus.back, Focus.shoulders},
     level: 1,
-    figure: 'superman',
+    figure: 'snowAngel',
     instructions: [
       'A pancia in giù, braccia lungo i fianchi e sollevate di poco da terra.',
       'Porta le braccia sopra la testa con un ampio arco, senza toccare il pavimento.',
@@ -139,7 +139,7 @@ const upperPullExtra = <Exercise>[
     range: TargetRange(10, 15),
     focus: {Focus.back, Focus.shoulders},
     level: 1,
-    figure: 'plank',
+    figure: 'scapPushUp',
     instructions: [
       'In plank sulle mani, braccia distese.',
       'Senza piegare i gomiti, avvicina le scapole lasciando scendere il petto.',

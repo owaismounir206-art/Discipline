@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:discipline/features/exercises/domain/catalog.dart';
 import 'package:discipline/features/exercises/presentation/figure/motions.dart';
+import 'package:discipline/features/exercises/presentation/figure/rig.dart';
 import 'package:discipline/features/exercises/presentation/figure/skeleton.dart';
 
 void main() {
@@ -21,6 +22,9 @@ void main() {
 
   test('le ossa non si allungano mai durante il movimento', () {
     for (final m in allMotions) {
+      // Quelli in tre dimensioni si accorciano in prospettiva: le loro ossa
+      // si misurano nello spazio (ali_figures_test.dart).
+      if (m is SpaceMotion) continue;
       for (var i = 0; i <= 40; i++) {
         final j = m.jointsAt(i / 40);
         void bone(Offset a, Offset b, double length, String what) => expect(
@@ -30,10 +34,10 @@ void main() {
         );
         bone(j.shoulder, j.elbow, Bones.upperArm, 'braccio');
         bone(j.elbow, j.hand, Bones.forearm, 'avambraccio');
-        bone(j.shoulder, j.elbow2, Bones.upperArm, 'braccio lontano');
+        bone(j.shoulder2, j.elbow2, Bones.upperArm, 'braccio lontano');
         bone(j.hip, j.knee, Bones.thigh, 'coscia');
         bone(j.knee, j.ankle, Bones.shin, 'tibia');
-        bone(j.hip, j.knee2, Bones.thigh, 'coscia lontana');
+        bone(j.hip2, j.knee2, Bones.thigh, 'coscia lontana');
         bone(j.knee2, j.ankle2, Bones.shin, 'tibia lontana');
       }
     }
