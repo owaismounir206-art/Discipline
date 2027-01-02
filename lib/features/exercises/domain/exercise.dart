@@ -114,6 +114,7 @@ class Exercise {
     this.level,
     this.equipment = const {},
     this.figure,
+    this.tutorialUrl,
   });
 
   final String id;
@@ -148,6 +149,10 @@ class Exercise {
 
   /// Nome del movimento della figurina (vedi `motions.dart`).
   final String? figure;
+
+  /// Video che mostra l'esercizio (facoltativo): si apre fuori dall'app. Le
+  /// istruzioni e la figurina bastano anche senza internet.
+  final String? tutorialUrl;
 
   /// Zone allenate, ricavate dal gruppo muscolare se non indicate.
   Set<Focus> get focusAreas {

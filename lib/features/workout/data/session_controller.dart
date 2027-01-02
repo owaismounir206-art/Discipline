@@ -180,12 +180,26 @@ int defaultValue(Exercise e) => e.measure == Measure.reps ? e.range.max : 0;
 /// Valore iniziale per un esercizio della sessione: quello della tua scheda
 /// se c'è (e non hai cambiato variante), altrimenti [defaultValue].
 int startValue(SessionExercise e) {
-  final target = e.planned.target;
-  return target != null &&
-          e.exercise.measure == Measure.reps &&
-          e.exercise.id == e.planned.exercise.id
+  final target = plannedTarget(e);
+  return target != null && e.exercise.measure == Measure.reps
       ? target
       : defaultValue(e.exercise);
+}
+
+/// Obiettivo della tua scheda per l'esercizio in corso; null se non c'è o se
+/// hai cambiato variante.
+int? plannedTarget(SessionExercise e) =>
+    e.exercise.id == e.planned.exercise.id ? e.planned.target : null;
+
+/// "60 s", "6 rip. per lato" dalla tua scheda, altrimenti l'intervallo
+/// dell'esercizio ("8–12 rip.").
+String goalLabel(SessionExercise e) {
+  final target = plannedTarget(e);
+  final exercise = e.exercise;
+  return target == null
+      ? exercise.targetLabel
+      : '$target ${exercise.measure.short}'
+            '${exercise.perSide ? ' per lato' : ''}';
 }
 
 class SessionController extends Notifier<SessionState?> {
@@ -330,6 +344,10 @@ class SessionController extends Notifier<SessionState?> {
           timerSeconds: s.timerSeconds + 1,
           value: s.timerSeconds + 1,
         );
+        // Round finito: un suono avvisa anche se non guardi lo schermo.
+        if (next.timerSeconds == plannedTarget(s.current)) {
+          unawaited(_feedback.restFinished());
+        }
       case TimerMode.ready:
         break;
     }

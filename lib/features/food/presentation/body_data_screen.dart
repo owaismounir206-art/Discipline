@@ -12,9 +12,24 @@ import '../../profile/data/profile_repository.dart';
 import '../data/food_repository.dart';
 import '../domain/nutrition.dart';
 
+/// Obiettivi e preferenze proposti da un profilo di allenamento: si vedono
+/// già impostati, ma valgono solo se tocchi "Salva".
+@immutable
+class BodyDataSuggestion {
+  const BodyDataSuggestion({this.targets, this.halal = false});
+
+  final ManualTargets? targets;
+  final bool halal;
+
+  BodyProfile applyTo(BodyProfile body) =>
+      body.copyWith(manualTargets: targets, halal: halal ? true : null);
+}
+
 /// Dati del corpo, obiettivo, dieta e allergie.
 class BodyDataScreen extends ConsumerStatefulWidget {
-  const BodyDataScreen({super.key});
+  const BodyDataScreen({super.key, this.suggestion});
+
+  final BodyDataSuggestion? suggestion;
 
   @override
   ConsumerState<BodyDataScreen> createState() => _BodyDataScreenState();
@@ -31,10 +46,31 @@ class _BodyDataScreenState extends ConsumerState<BodyDataScreen> {
   bool _loaded = false;
 
   @override
+  void initState() {
+    super.initState();
+    _body = widget.suggestion?.applyTo(_body) ?? _body;
+  }
+
+  /// Passa agli obiettivi a mano partendo dalla stima attuale.
+  void _setManual(bool on, int days) => setState(() {
+    if (!on) {
+      _body = _body.copyWith(automaticTargets: true);
+      return;
+    }
+    final now = computeTargets(_body, trainingDays: days);
+    _body = _body.copyWith(
+      manualTargets: ManualTargets(
+        kcal: (now.kcal / 50).round() * 50,
+        protein: (now.protein / 5).round() * 5,
+      ),
+    );
+  });
+
+  @override
   Widget build(BuildContext context) {
     final saved = ref.watch(bodyProfileProvider).value;
     if (!_loaded && saved != null) {
-      _body = saved;
+      _body = widget.suggestion?.applyTo(saved) ?? saved;
       _loaded = true;
     }
     final theme = Theme.of(context);
@@ -42,6 +78,7 @@ class _BodyDataScreenState extends ConsumerState<BodyDataScreen> {
     final days =
         ref.watch(athleteProfileProvider).value?.trainingDays.length ?? 3;
     final auto = activityFromTrainingDays(days);
+    final manual = _body.manualTargets;
 
     return Scaffold(
       appBar: AppBar(title: const Text('I tuoi dati')),
@@ -148,24 +185,79 @@ class _BodyDataScreenState extends ConsumerState<BodyDataScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            SectionTitle(
-              'Proteine',
-              trailing: Text(
-                '${_body.proteinPerKg.toStringAsFixed(1).replaceAll('.', ',')} g/kg',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: scheme.primary,
+            const SectionTitle('Calorie e proteine'),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Le scelgo io'),
+              subtitle: const Text(
+                'Al posto della stima dell\'app. Le calorie non scendono mai '
+                'sotto il metabolismo basale',
+              ),
+              value: manual != null,
+              onChanged: (on) => _setManual(on, days),
+            ),
+            if (manual != null) ...[
+              const SizedBox(height: 8),
+              ValueStepper(
+                label: 'Calorie',
+                value: manual.kcal,
+                min: 1200,
+                max: 6000,
+                step: 50,
+                onChanged: (v) => setState(
+                  () => _body = _body.copyWith(
+                    manualTargets: ManualTargets(
+                      kcal: v,
+                      protein: manual.protein,
+                    ),
+                  ),
                 ),
               ),
-            ),
-            Slider(
-              value: _body.proteinPerKg,
-              min: proteinMinPerKg,
-              max: proteinMaxPerKg,
-              divisions: 6,
-              label: _body.proteinPerKg.toStringAsFixed(1),
-              onChanged: (v) =>
-                  setState(() => _body = _body.copyWith(proteinPerKg: v)),
-            ),
+              const SizedBox(height: 8),
+              ValueStepper(
+                label: 'Proteine',
+                value: manual.protein,
+                min: 40,
+                max: 350,
+                step: 5,
+                suffix: ' g',
+                onChanged: (v) => setState(
+                  () => _body = _body.copyWith(
+                    manualTargets: ManualTargets(kcal: manual.kcal, protein: v),
+                  ),
+                ),
+              ),
+              if (manual.protein > _body.weightKg * proteinMaxPerKg) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Per ${_body.weightKg.round()} kg sono tante: oltre '
+                  '${(_body.weightKg * proteinMaxPerKg).round()} g al giorno '
+                  'di solito non serve.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.error,
+                  ),
+                ),
+              ],
+            ] else ...[
+              SectionTitle(
+                'Proteine per kg',
+                trailing: Text(
+                  '${_body.proteinPerKg.toStringAsFixed(1).replaceAll('.', ',')} g/kg',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: scheme.primary,
+                  ),
+                ),
+              ),
+              Slider(
+                value: _body.proteinPerKg,
+                min: proteinMinPerKg,
+                max: proteinMaxPerKg,
+                divisions: 6,
+                label: _body.proteinPerKg.toStringAsFixed(1),
+                onChanged: (v) =>
+                    setState(() => _body = _body.copyWith(proteinPerKg: v)),
+              ),
+            ],
             const SizedBox(height: 8),
             const SectionTitle('Alimentazione'),
             const SizedBox(height: 8),
@@ -176,6 +268,17 @@ class _BodyDataScreenState extends ConsumerState<BodyDataScreen> {
               ],
               selected: _body.diet,
               onChanged: (d) => setState(() => _body = _body.copyWith(diet: d)),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Halal'),
+              subtitle: const Text(
+                'Niente maiale né alcol, carne solo se marcata halal. Vale per '
+                'i consigli e per l\'AI',
+              ),
+              value: _body.halal,
+              onChanged: (on) =>
+                  setState(() => _body = _body.copyWith(halal: on)),
             ),
             const SizedBox(height: 16),
             const SectionTitle('Allergie e intolleranze'),

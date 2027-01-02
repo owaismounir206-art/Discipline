@@ -87,6 +87,17 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
     final proteinLeft = (targets.protein - totals.protein).round();
     final kcalLeft = (targets.kcal - totals.kcal).round();
     final onBody = scheme.onPrimaryContainer;
+    final how = targets.manual
+        ? 'Calorie e proteine le hai scelte tu. Consumo stimato: '
+              '${thousands(targets.tdee)} kcal'
+        : 'Basale ${thousands(targets.bmr)} kcal × '
+              '${_n(targets.activity.factor, 3)} '
+              '(${targets.activity.label.toLowerCase()}) '
+              '${body.goal.kcalDelta >= 0 ? '+' : '−'} '
+              '${body.goal.kcalDelta.abs()} kcal';
+    final perKg = targets.manual
+        ? targets.protein / body.weightKg
+        : body.proteinPerKg;
 
     Widget bodyValue(String label, String value) => DisciplineCard(
       color: scheme.surface.withValues(alpha: 0.7),
@@ -169,7 +180,7 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                             style: TextStyle(fontSize: 13, color: onBody),
                           ),
                           Text(
-                            body.goal.label,
+                            targets.manual ? 'Scelto da te' : body.goal.label,
                             style: theme.textTheme.titleLarge?.copyWith(
                               color: onBody,
                             ),
@@ -207,7 +218,7 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                 need(
                   'Proteine',
                   '${targets.protein.round()} g',
-                  '${_n(body.proteinPerKg)} g/kg',
+                  '${_n(perKg)} g/kg',
                 ),
                 need(
                   'Carbo',
@@ -223,12 +234,8 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Basale ${thousands(targets.bmr)} kcal × '
-              '${_n(targets.activity.factor, 3)} '
-              '(${targets.activity.label.toLowerCase()}) '
-              '${body.goal.kcalDelta >= 0 ? '+' : '−'} '
-              '${body.goal.kcalDelta.abs()} kcal · zuccheri aggiunti al '
-              'massimo ${targets.sugarMax.round()} g.',
+              '$how '
+              '· zuccheri aggiunti al massimo ${targets.sugarMax.round()} g.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -260,6 +267,16 @@ class _NutritionScreenState extends ConsumerState<NutritionScreen> {
                 color: scheme.onSurfaceVariant,
               ),
             ),
+            if (body.halal) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Halal: usa pollo, tacchino e manzo solo se marcati halal; '
+                'altrimenti pesce, uova, latticini o legumi.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             const SizedBox(height: 10),
             if (suggestions.isEmpty)
               Text(

@@ -12,23 +12,39 @@ import '../../profile/domain/athlete_profile.dart';
 import '../../../core/widgets/common.dart';
 import '../../../core/widgets/motion_widgets.dart';
 import '../../ai/ai_assistant.dart';
-import '../../exercises/domain/exercise.dart';
 import '../../food/data/ai_food.dart';
+import '../../streak/domain/streak.dart';
 import '../data/program_state.dart';
 import '../data/today_plan.dart';
+import '../data/workout_repository.dart';
+import '../domain/ali_program.dart';
 import '../domain/my_program.dart';
+import 'ali_profile.dart';
 
-/// Avvia un giorno della scheda come allenamento guidato.
-void startProgramDay(BuildContext context, ProgramDay day) =>
-    context.push(Routes.session, extra: (day.name, day.toPlan()));
+/// Avvia un giorno della scheda come allenamento guidato ([short]: la sua
+/// versione minima).
+void startProgramDay(
+  BuildContext context,
+  ProgramDay day, {
+  bool short = false,
+}) => context.push(
+  Routes.session,
+  extra: (
+    short ? 'Versione minima: ${day.name}' : day.name,
+    day.toPlan(short: short),
+  ),
+);
 
 String _setLabel(ProgramExercise e) {
-  final unit = e.exercise!.measure == Measure.seconds ? 's' : 'rip.';
-  return '${e.sets} × ${e.target} $unit · recupero ${e.rest} s';
+  final exercise = e.exercise!;
+  final side = exercise.perSide ? ' per lato' : '';
+  return '${e.sets} × ${e.target} ${exercise.measure.short}$side'
+      '${e.rest == 0 ? '' : ' · recupero ${e.rest} s'}';
 }
 
-/// "La mia scheda": scrivi la tua scheda, l'AI la trasforma negli esercizi
-/// dell'app e la segui con l'allenamento guidato.
+/// "La mia scheda": usa il profilo Ali, già pronto, oppure scrivi la tua e
+/// l'AI la trasforma negli esercizi dell'app. La segui con l'allenamento
+/// guidato.
 class MyProgramScreen extends ConsumerStatefulWidget {
   const MyProgramScreen({super.key});
 
@@ -85,6 +101,41 @@ class _MyProgramScreenState extends ConsumerState<MyProgramScreen> {
     }
   }
 
+  /// Salva il profilo Ali come tua scheda (chiede prima, se ne sostituisce
+  /// un'altra) e poi propone giorni e obiettivi di cibo.
+  Future<void> _useAli() async {
+    final current = await ref.read(myProgramProvider.future);
+    if (!mounted) return;
+    if (current != null) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Sostituire la tua scheda?'),
+          content: Text(
+            'Il profilo Ali prende il posto di «${current.name}», che viene '
+            'eliminata. Gli allenamenti già fatti restano.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Annulla'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Usa il profilo Ali'),
+            ),
+          ],
+        ),
+      );
+      if (!(ok ?? false)) return;
+    }
+    await saveProgram(ref, aliProgram.withSource(aliProgram.describe()));
+    UiFeedback.instance.play(UiSound.success);
+    if (!mounted) return;
+    setState(() => _editing = false);
+    await showAliSetup(context, ref);
+  }
+
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -139,6 +190,8 @@ class _MyProgramScreenState extends ConsumerState<MyProgramScreen> {
       body: SafeArea(
         top: false,
         child: ListView(
+          // Passando dal testo alla scheda si riparte dall'inizio.
+          key: ValueKey(editing),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: editing
               ? _editor(context, aiReady, canCancel: program != null)
@@ -156,6 +209,10 @@ class _MyProgramScreenState extends ConsumerState<MyProgramScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return [
+      if (!canCancel) ...[
+        AliProfileCard(onUse: _useAli),
+        const SectionTitle('Oppure scrivi la tua'),
+      ],
       Text(
         'Ti alleni già con una tua scheda? Scrivila o incollala qui, come '
         'vuoi: giorni, esercizi, serie, ripetizioni, recuperi. L\'AI la '
@@ -220,6 +277,7 @@ class _MyProgramScreenState extends ConsumerState<MyProgramScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final today = ref.watch(todayProvider).weekday;
+    final isAli = isAliProgram(program);
     return [
       Text(program.name, style: theme.textTheme.headlineSmall),
       const SizedBox(height: 4),
@@ -230,6 +288,13 @@ class _MyProgramScreenState extends ConsumerState<MyProgramScreen> {
           color: scheme.onSurfaceVariant,
         ),
       ),
+      if (program.motto.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text(
+          program.motto,
+          style: theme.textTheme.titleMedium?.copyWith(color: scheme.primary),
+        ),
+      ],
       if (program.notes.isNotEmpty) ...[
         const SizedBox(height: 12),
         DisciplineCard(
@@ -291,11 +356,66 @@ class _MyProgramScreenState extends ConsumerState<MyProgramScreen> {
                 label: Text('Inizia · circa ${day.toPlan().minutes} min'),
                 onPressed: () => startProgramDay(context, day),
               ),
+              if (day.minimum.isNotEmpty)
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.timer_outlined),
+                  label: Text(
+                    'Versione minima · '
+                    '${day.toPlan(short: true).minutes} min',
+                  ),
+                  onPressed: () => startProgramDay(context, day, short: true),
+                ),
             ],
           ),
         ),
       ],
+      if (program.guide.isNotEmpty) ...[
+        const SectionTitle('Guida'),
+        for (final g in program.guide)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: _GuideTile(guide: g),
+          ),
+      ],
+      const SizedBox(height: 12),
+      if (isAli)
+        OutlinedButton.icon(
+          icon: const Icon(Icons.tune),
+          label: const Text('Giorni e obiettivi cibo'),
+          onPressed: () => showAliSetup(context, ref),
+        )
+      else
+        AliProfileCard(onUse: _useAli),
     ];
+  }
+}
+
+/// Un capitolo della guida, chiuso finché non lo tocchi.
+class _GuideTile extends StatelessWidget {
+  const _GuideTile({required this.guide});
+
+  final ProgramGuide guide;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DisciplineCard(
+      padding: EdgeInsets.zero,
+      child: ExpansionTile(
+        title: Text(guide.title, style: theme.textTheme.titleMedium),
+        shape: const Border(),
+        collapsedShape: const Border(),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final line in guide.lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('• $line', style: theme.textTheme.bodyMedium),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -311,7 +431,8 @@ class MyProgramCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final program = ref.watch(myProgramProvider).value;
-    final day = program?.dayFor(ref.watch(todayProvider).weekday);
+    final today = ref.watch(todayProvider);
+    final day = program?.dayFor(today.weekday);
     if (todayOnly && day == null) return const SizedBox.shrink();
 
     final title = switch ((program, day)) {
@@ -321,57 +442,91 @@ class MyProgramCard extends ConsumerWidget {
     };
     final subtitle = switch ((program, day)) {
       (null, _) =>
-        'Hai già una tua scheda? Scrivila e l\'AI la trasforma in '
-            'allenamenti guidati',
+        'Usa il profilo Ali, già pronto, oppure scrivi la tua: l\'AI la '
+            'trasforma in allenamenti guidati',
       (_, final ProgramDay d) =>
         d.exercises.map((e) => e.exercise!.name).join(', '),
       (final MyProgram p, null) =>
         '${p.days.length} ${p.days.length == 1 ? 'giorno' : 'giorni'} · '
             'tocca per sceglierne uno',
     };
+    final row = Row(
+      spacing: 14,
+      children: [
+        Icon(
+          Icons.assignment_outlined,
+          size: 36,
+          color: scheme.onSecondaryContainer,
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: scheme.onSecondaryContainer,
+                ),
+              ),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSecondaryContainer,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (day != null)
+          IconButton.filled(
+            tooltip: 'Inizia ${day.name}',
+            icon: const Icon(Icons.play_arrow),
+            onPressed: () => startProgramDay(context, day),
+          )
+        else
+          Icon(Icons.chevron_right, color: scheme.onSecondaryContainer),
+      ],
+    );
+    // Finché oggi non hai fatto l'allenamento: l'invito a cominciare dalla
+    // versione minima.
+    final done =
+        (ref.watch(completionsProvider).value?[today] ?? 0) >=
+        doneThreshold - 1e-9;
+    final invite = day != null && day.minimum.isNotEmpty && !done;
     return PressScale(
       child: DisciplineCard(
         color: scheme.secondaryContainer,
         onTap: () => context.push(Routes.programs),
-        child: Row(
-          spacing: 14,
-          children: [
-            Icon(
-              Icons.assignment_outlined,
-              size: 36,
-              color: scheme.onSecondaryContainer,
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: !invite
+            ? row
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
                 children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: scheme.onSecondaryContainer,
+                  row,
+                  if (program!.motto.isNotEmpty)
+                    Text(
+                      program.motto,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSecondaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSecondaryContainer,
+                  FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.surface,
+                      foregroundColor: scheme.primary,
                     ),
+                    icon: const Icon(Icons.timer_outlined),
+                    label: Text(
+                      'Solo ${day.toPlan(short: true).minutes} minuti',
+                    ),
+                    onPressed: () => startProgramDay(context, day, short: true),
                   ),
                 ],
               ),
-            ),
-            if (day != null)
-              IconButton.filled(
-                tooltip: 'Inizia ${day.name}',
-                icon: const Icon(Icons.play_arrow),
-                onPressed: () => startProgramDay(context, day),
-              )
-            else
-              Icon(Icons.chevron_right, color: scheme.onSecondaryContainer),
-          ],
-        ),
       ),
     );
   }

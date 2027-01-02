@@ -79,7 +79,15 @@ List<RouteBase> extraRoutes(GlobalKey<NavigatorState> root) => [
     ),
   ),
   _page(root, Routes.nutrition, (_) => const NutritionScreen()),
-  _page(root, Routes.bodyData, (_) => const BodyDataScreen()),
+  _page(
+    root,
+    Routes.bodyData,
+    (state) => BodyDataScreen(
+      suggestion: state.extra is BodyDataSuggestion
+          ? state.extra! as BodyDataSuggestion
+          : null,
+    ),
+  ),
   _page(root, Routes.cameraCounter, (_) => const CameraCounterScreen()),
   _page(root, Routes.skills, (_) => const SkillsScreen()),
   _page(root, Routes.programs, (_) => const MyProgramScreen()),

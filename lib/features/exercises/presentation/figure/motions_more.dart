@@ -1381,6 +1381,249 @@ const _hamstringStretch = Motion('hamstringStretch', [
   ),
 ], ms: 4000);
 
+// ---- Corsa, boxe e postura --------------------------------------------------
+
+/// Corsa lenta: appoggio sotto il corpo, gambe e braccia opposte.
+const _roadwork = Motion('roadwork', [
+  (
+    Pose(
+      hip: Offset(0, -0.455),
+      low: -84,
+      arm: Ang(128, 48),
+      arm2: Ang(62, -28),
+      leg: To(0.14, -0.035),
+      leg2: To(-0.27, -0.17),
+      toe: -8,
+      toe2: 95,
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(0, -0.475),
+      low: -84,
+      arm: Ang(95, 10),
+      arm2: Ang(95, 10),
+      leg: To(-0.05, -0.04),
+      leg2: To(-0.08, -0.24),
+      toe: 20,
+      toe2: 70,
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(0, -0.455),
+      low: -84,
+      arm: Ang(62, -28),
+      arm2: Ang(128, 48),
+      leg: To(-0.27, -0.17),
+      leg2: To(0.14, -0.035),
+      toe: 95,
+      toe2: -8,
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(0, -0.475),
+      low: -84,
+      arm: Ang(95, 10),
+      arm2: Ang(95, 10),
+      leg: To(-0.08, -0.24),
+      leg2: To(-0.05, -0.04),
+      toe: 70,
+      toe2: 20,
+    ),
+    1,
+  ),
+], ms: 1100);
+
+/// Footwork: in guardia, passo avanti (prima il piede davanti) e passo
+/// indietro (prima quello dietro), senza mai unire i piedi.
+const _boxingFootwork = Motion('boxingFootwork', [
+  (
+    Pose(
+      hip: Offset(-0.06, -0.445),
+      low: -86,
+      arm: To(0.05, -0.79),
+      arm2: To(0.02, -0.81),
+      leg: To(0.08, -0.03),
+      leg2: To(-0.22, -0.05),
+      toe2: 40,
+    ),
+    0.6,
+  ),
+  (
+    Pose(
+      hip: Offset(0.0, -0.45),
+      low: -86,
+      arm: To(0.11, -0.79),
+      arm2: To(0.08, -0.81),
+      leg: To(0.20, -0.06),
+      leg2: To(-0.20, -0.06),
+      toe2: 50,
+    ),
+    0.5,
+  ),
+  (
+    Pose(
+      hip: Offset(0.08, -0.445),
+      low: -86,
+      arm: To(0.19, -0.79),
+      arm2: To(0.16, -0.81),
+      leg: To(0.22, -0.03),
+      leg2: To(-0.08, -0.05),
+      toe2: 40,
+    ),
+    0.6,
+  ),
+  (
+    Pose(
+      hip: Offset(0.02, -0.45),
+      low: -86,
+      arm: To(0.13, -0.79),
+      arm2: To(0.10, -0.81),
+      leg: To(0.21, -0.04),
+      leg2: To(-0.20, -0.07),
+      toe2: 40,
+    ),
+    0.5,
+  ),
+], ms: 1700);
+
+/// Chin tuck: spalle al muro, la testa scivola indietro senza inclinarsi.
+const _chinTuck = Motion(
+  'chinTuck',
+  [
+    (Pose(hip: Offset(0, -0.47), neck: -52, arm: _armsDown, leg: _feet), 1),
+    (Pose(hip: Offset(0, -0.47), neck: -94, arm: _armsDown, leg: _feet), 1),
+    (Pose(hip: Offset(0, -0.47), neck: -94, arm: _armsDown, leg: _feet), 1),
+  ],
+  props: [Bar(-0.10, 0, -0.10, -1.0, thick: true)],
+  ms: 3600,
+);
+
+/// Pelvic tilt: la zona lombare si stacca appena, poi si appoggia a terra.
+const _pelvicTilt = Motion('pelvicTilt', [
+  (
+    Pose(
+      hip: Offset(0, -0.055),
+      low: 200,
+      high: 164,
+      neck: 186,
+      arm: Ang(-2, -2),
+      leg: To(0.28, -0.03),
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(-0.01, -0.07),
+      low: 178,
+      high: 180,
+      neck: 188,
+      arm: Ang(-2, -2),
+      leg: To(0.28, -0.03),
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(-0.01, -0.07),
+      low: 178,
+      high: 180,
+      neck: 188,
+      arm: Ang(-2, -2),
+      leg: To(0.28, -0.03),
+    ),
+    0.6,
+  ),
+], ms: 3200);
+
+/// Flessori dell'anca: un ginocchio a terra, il bacino avanza di poco con il
+/// busto alto e le mani sulla coscia davanti.
+const _hipFlexorStretch = Motion('hipFlexorStretch', [
+  (
+    Pose(
+      hip: Offset(-0.05, -0.25),
+      arm: To(0.12, -0.33),
+      leg: To(0.22, -0.03),
+      leg2: To(-0.27, -0.035),
+      toe2: 180,
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(0.03, -0.23),
+      low: -93,
+      high: -90,
+      arm: To(0.17, -0.29),
+      leg: To(0.22, -0.03),
+      leg2: To(-0.27, -0.035),
+      toe2: 180,
+    ),
+    1,
+  ),
+  (
+    Pose(
+      hip: Offset(0.03, -0.23),
+      low: -93,
+      high: -90,
+      arm: To(0.17, -0.29),
+      leg: To(0.22, -0.03),
+      leg2: To(-0.27, -0.035),
+      toe2: 180,
+    ),
+    1,
+  ),
+], ms: 4000);
+
+/// Open book, visto dall'alto su un tappetino: su un fianco, ginocchia
+/// piegate, il braccio sopra si apre fino al lato opposto.
+const _openBook = Motion(
+  'openBook',
+  [
+    (
+      Pose(
+        hip: Offset(0.10, 0),
+        low: 180,
+        arm: Ang(-92, -92),
+        arm2: Ang(-88, -88),
+        leg: Ang(-94, 2),
+        leg2: Ang(-88, 8),
+      ),
+      1.2,
+    ),
+    (
+      Pose(
+        hip: Offset(0.10, 0),
+        low: 180,
+        arm: Ang(100, 100),
+        arm2: Ang(-88, -88),
+        leg: Ang(-94, 2),
+        leg2: Ang(-88, 8),
+      ),
+      0.6,
+    ),
+    (
+      Pose(
+        hip: Offset(0.10, 0),
+        low: 180,
+        arm: Ang(100, 100),
+        arm2: Ang(-88, -88),
+        leg: Ang(-94, 2),
+        leg2: Ang(-88, 8),
+      ),
+      1.2,
+    ),
+  ],
+  floor: false,
+  props: [Block(-0.56, -0.36, 0.48, 0.34)],
+  ms: 4200,
+);
+
 /// Movimenti dei nuovi esercizi (campo `figure`).
 const moreMotions = <Motion>[
   _curl,
@@ -1424,4 +1667,10 @@ const moreMotions = <Motion>[
   _seatedFold,
   _shadowBoxing,
   _hamstringStretch,
+  _roadwork,
+  _boxingFootwork,
+  _chinTuck,
+  _pelvicTilt,
+  _hipFlexorStretch,
+  _openBook,
 ];

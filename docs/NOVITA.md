@@ -1,10 +1,11 @@
-## Discipline 1.5
+## Discipline 1.6
 
-- 300 esercizi nuovi (388 in tutto): braccia, avambracci e presa, schiena e postura, esplosività e propedeutici delle skill
-- Allenamento del giorno più completo, più tre allenamenti specifici da 10 minuti (core, bicipiti, avambracci e altre zone)
-- Impara le skill: regole, tappe e metodo per handstand, planche, front lever, muscle-up e altre 9 skill
-- La mia scheda: scrivi la tua scheda e l'AI la trasforma in allenamenti guidati
-- Figurine degli esercizi ridisegnate e corrette
+- Profilo Ali: una scheda già pronta di boxe a vuoto, corsa, forza e postura, 6 giorni a settimana, senza attrezzi, senza AI e senza internet
+- Ogni giorno del profilo ha una versione minima da 10 minuti che salva la giornata e la streak
+- 6 esercizi nuovi con la figurina (394 in tutto): roadwork, footwork da boxe, chin tuck, pelvic tilt, flessori dell'anca e open book
+- Pulsante "Guarda tutorial" negli esercizi con un video scelto
+- Calorie e proteine si possono scegliere a mano, e i consigli possono essere halal
+- Le schede mostrano il loro obiettivo durante l'allenamento, con un suono a fine round
 
 Su Android si installa sopra la versione precedente senza perdere i dati.
 

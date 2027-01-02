@@ -41,6 +41,8 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).last,
     );
+    await tester.ensureVisible(find.text('Salva'));
+    await settle(tester);
     await tester.tap(find.text('Salva'));
     await settle(tester);
     expect(await tester.runAsync(() => db.readJson('body')), isNotNull);

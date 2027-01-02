@@ -485,6 +485,7 @@ const accessory = [
       'Stringi i glutei in alto, poi scendi.',
     ],
     mistakes: ['Inarcare la schiena invece di usare i glutei.'],
+    tutorialUrl: 'https://www.youtube.com/shorts/Wa__qfXFl-8',
   ),
   Exercise(
     id: 'acc_calf_raise',
@@ -500,6 +501,7 @@ const accessory = [
       'Scendi lento sotto il livello del gradino.',
     ],
     mistakes: ['Rimbalzare in basso.', 'Movimento corto.'],
+    tutorialUrl: 'https://www.youtube.com/shorts/AVuzpVxK2Uc',
   ),
   Exercise(
     id: 'acc_wall_sit',
@@ -529,6 +531,7 @@ const accessory = [
       'Spingi con la gamba davanti per tornare su.',
     ],
     mistakes: ['Busto che si inclina.', 'Ginocchio davanti che rientra.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=zvaJ9MdWzdM',
   ),
   Exercise(
     id: 'acc_step_up',
@@ -619,6 +622,7 @@ const accessory = [
       'Solleva il bacino: corpo dritto dalla testa ai piedi.',
     ],
     mistakes: ['Bacino che cede.', 'Spalla lontana dal gomito.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=0M-erHBl48U',
   ),
   Exercise(
     id: 'acc_dead_bug',
@@ -635,6 +639,7 @@ const accessory = [
       'Schiena sempre incollata al pavimento.',
     ],
     mistakes: ['Schiena che si stacca.', 'Andare veloce.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=qTkyDmkH8yo',
   ),
   Exercise(
     id: 'acc_bird_dog',
@@ -802,6 +807,7 @@ const accessory = [
     ],
     mistakes: ['Bacino che ruota di lato.', 'Spingere con la punta del piede.'],
     perSide: true,
+    tutorialUrl: 'https://www.youtube.com/shorts/Wa__qfXFl-8',
   ),
   Exercise(
     id: 'acc_sumo_squat',

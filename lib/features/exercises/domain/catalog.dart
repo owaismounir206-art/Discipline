@@ -4,6 +4,7 @@
 
 import 'catalog_more.dart';
 import 'exercise.dart';
+import 'extra_boxing_posture.dart';
 import 'extra_lower_core.dart';
 import 'extra_skills_conditioning.dart';
 import 'extra_upper_pull.dart';
@@ -15,6 +16,7 @@ const _extra = [
   ...upperPullExtra,
   ...lowerCoreExtra,
   ...skillsConditioningExtra,
+  ...boxingPostureExtra,
 ];
 
 List<Exercise> _extraOf(ChainId chain) => [
@@ -97,6 +99,7 @@ const _push = [
       'Spingi fino a distendere le braccia.',
     ],
     mistakes: ['Lasciar cadere il bacino.', 'Fare solo metà movimento.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=0wRhOCrkArk',
   ),
   Exercise(
     id: 'push_knee',
@@ -116,6 +119,7 @@ const _push = [
       'Piegare le anche invece di tenerle in linea.',
       'Guardare in avanti: lo sguardo va a terra.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=0wRhOCrkArk',
   ),
   Exercise(
     id: 'push_classic',
@@ -136,6 +140,7 @@ const _push = [
       'Gomiti larghi a 90°: tienili a circa 45°.',
       'Collo proteso in avanti.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=0wRhOCrkArk',
   ),
   Exercise(
     id: 'push_diamond',
@@ -386,6 +391,7 @@ const _legs = [
       'Ginocchia che cadono verso l\'interno.',
       'Talloni che si sollevano.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=k3joOwL4cvg',
   ),
   Exercise(
     id: 'legs_lunge',
@@ -406,6 +412,7 @@ const _legs = [
       'Passo troppo corto.',
       'Ginocchio davanti che supera molto la punta del piede.',
     ],
+    tutorialUrl: 'https://www.youtube.com/watch?v=zvaJ9MdWzdM',
   ),
   Exercise(
     id: 'legs_bulgarian',
@@ -477,6 +484,7 @@ const _core = [
       'Contrai addome e glutei, respira normalmente.',
     ],
     mistakes: ['Bacino troppo alto o che cade.', 'Trattenere il respiro.'],
+    tutorialUrl: 'https://www.youtube.com/shorts/Wa__qfXFl-8',
   ),
   Exercise(
     id: 'core_hollow',
@@ -496,6 +504,7 @@ const _core = [
       'Schiena bassa che si stacca dal pavimento.',
       'Gambe troppo alte che rendono tutto più facile.',
     ],
+    tutorialUrl: 'https://www.youtube.com/shorts/ajW9cLvPKTA',
   ),
   Exercise(
     id: 'core_tuck_lsit',
@@ -545,6 +554,7 @@ const _shoulders = [
       'Spingi fino a distendere le braccia.',
     ],
     mistakes: ['Gomiti larghi.', 'Abbassare il bacino durante il movimento.'],
+    tutorialUrl: 'https://www.youtube.com/watch?v=lIZ_C4VJnmc',
   ),
   Exercise(
     id: 'shoulders_pike_elevated',

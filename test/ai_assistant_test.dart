@@ -273,7 +273,17 @@ void main() {
     unawaited(GoRouter.of(context).push(Routes.programs));
     await settle(tester);
 
+    // In cima c'è il profilo Ali: il testo e il pulsante sono più in basso.
+    await tester.scrollUntilVisible(
+      find.text('Trasforma con l\'AI'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Trasforma con l\'AI'));
+    await settle(tester);
     await tester.enterText(find.byType(TextField), 'Piegamenti 3x12');
+    await tester.ensureVisible(find.text('Trasforma con l\'AI'));
+    await settle(tester);
     await tester.tap(find.text('Trasforma con l\'AI'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await settle(tester);

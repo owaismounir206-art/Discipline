@@ -103,6 +103,52 @@ void main() {
       );
       final back = BodyProfile.fromJson(b.toJson());
       expect(back.toJson(), b.toJson());
+      expect(back.manualTargets, isNull);
+      expect(back.halal, isFalse);
+    });
+
+    test('obiettivi a mano: valgono loro, si salvano e si tolgono', () {
+      const mine = ManualTargets(kcal: 2900, protein: 190);
+      final b = alex.copyWith(manualTargets: mine, halal: true);
+      final t = computeTargets(b, trainingDays: 6);
+      expect(t.manual, isTrue);
+      expect(t.kcal, 2900);
+      expect(t.protein, 190);
+      expect(t.protein * 4 + t.carbs * 4 + t.fat * 9, closeTo(2900, 1));
+
+      final back = BodyProfile.fromJson(b.toJson());
+      expect(back.manualTargets, mine);
+      expect(back.halal, isTrue);
+      // Cambiare il peso non li tocca; si torna alla stima solo chiedendolo.
+      expect(back.copyWith(weightKg: 80).manualTargets, mine);
+      final auto = back.copyWith(automaticTargets: true);
+      expect(computeTargets(auto, trainingDays: 4).manual, isFalse);
+      expect(
+        computeTargets(auto, trainingDays: 4).kcal,
+        computeTargets(alex, trainingDays: 4).kcal,
+      );
+    });
+
+    test('anche a mano non si scende sotto il metabolismo basale', () {
+      final t = computeTargets(
+        alex.copyWith(
+          manualTargets: const ManualTargets(kcal: 1200, protein: 120),
+        ),
+        trainingDays: 4,
+      );
+      expect(t.kcal, t.bmr);
+      expect(t.raisedToBmr, isTrue);
+    });
+
+    test('obiettivi a mano rovinati: si torna alla stima', () {
+      for (final bad in [
+        'x',
+        {'kcal': 'tante', 'protein': 1},
+        {'kcal': 0, 'protein': 0},
+      ]) {
+        final json = {...alex.toJson(), 'targets': bad};
+        expect(BodyProfile.fromJson(json).manualTargets, isNull);
+      }
     });
   });
 
@@ -191,6 +237,30 @@ void main() {
           allergies: const {},
         ),
         isEmpty,
+      );
+    });
+
+    test('halal: nessun piatto di maiale e sempre un\'alternativa', () {
+      final pork = RegExp('maiale|prosciutto|speck|pancetta|salsiccia|vino');
+      for (final r in recipes) {
+        expect(r.name.toLowerCase(), isNot(matches(pork)));
+      }
+      for (final meal in [Meal.lunch, Meal.dinner]) {
+        final r = recommendRecipes(
+          meal: meal,
+          kcalLeft: 2900,
+          proteinLeft: 190,
+          diet: Diet.omnivore,
+          allergies: const {},
+          halal: true,
+        );
+        expect(r, hasLength(3));
+        expect(r.where((x) => !x.hasMeat), isNotEmpty, reason: meal.label);
+      }
+      expect(recipes.firstWhere((r) => r.name.contains('Pollo')).hasMeat, true);
+      expect(
+        recipes.firstWhere((r) => r.name.contains('Merluzzo')).hasMeat,
+        false,
       );
     });
 

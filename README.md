@@ -46,11 +46,17 @@ fotocamera su un push-up vero e regolare le soglie se serve
 - **Allenamenti a corpo libero** organizzati in catene di progressione
   (es. push-up al muro → inclinati → classici → diamante → arciere → a un
   braccio), adattati a difficoltà, esperienza e a un test iniziale.
-- **388 esercizi**: 7 percorsi a tappe (push-up, trazioni, dip, gambe, core,
+- **394 esercizi**: 7 percorsi a tappe (push-up, trazioni, dip, gambe, core,
   spalle, skill fino a verticale e front lever) più braccia, avambracci e
   presa, schiena e postura, esplosività, propedeutici delle skill, cardio,
   mobilità e complementari. Ogni esercizio ha una figurina animata che
-  mostra il movimento.
+  mostra il movimento; molti hanno anche un tutorial su YouTube, che si apre
+  fuori dall'app solo se lo tocchi.
+- **Profilo Ali**: una scheda già pronta, senza AI, senza internet e senza
+  attrezzi. Sei giorni di boxe a vuoto, corsa, forza a corpo libero e
+  postura, ognuno con una versione minima da 10 minuti che salva la
+  giornata. Propone (se vuoi) obiettivi di cibo e consigli halal. È
+  un'ispirazione non ufficiale allo stile di Muhammad Ali.
 - **Allenamento completo ogni giorno**: la scheda del giorno con i percorsi
   e i complementari, più tre **allenamenti specifici** da 10 minuti per le
   zone che la scheda allena meno (core, obliqui, bicipiti, tricipiti,
@@ -85,8 +91,9 @@ fotocamera su un push-up vero e regolare le soglie se serve
   scanner del codice a barre e consigli per il prossimo pasto. Puoi tornare
   ai giorni passati, correggere i grammi, creare un alimento dall'etichetta,
   contare i bicchieri d'acqua e vedere la settimana rispetto all'obiettivo.
-  Registrare almeno 3 pasti in un giorno vale 10 punti. I valori sono stime
-  e non sostituiscono un nutrizionista.
+  Registrare almeno 3 pasti in un giorno vale 10 punti. Calorie e proteine
+  si possono anche scegliere a mano. I valori sono stime e non sostituiscono
+  un nutrizionista.
 - **Ricette fatte in casa**: metti gli ingredienti con i grammi, il peso
   a fine cottura e le porzioni; Discipline calcola calorie e macro per
   porzione e la salva tra i preferiti.
